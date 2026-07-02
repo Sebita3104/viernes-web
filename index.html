@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>V.I.E.R.N.E.S — Asistente de IA para tu PC</title>
+<link rel="icon" href="icon.png"/>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+  :root{
+    --bg:#050608; --cyan:#00d4ff; --cyan-dim:rgba(0,212,255,0.5);
+    --text:#c7d0da; --dim:#5a6472; --card:#0b0d10; --border:rgba(255,255,255,0.06);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;
+    overflow-x:hidden;line-height:1.5;}
+  a{color:inherit;}
+  section{padding:90px 24px;position:relative;}
+  .wrap{max-width:1080px;margin:0 auto;}
+
+  /* ── Header ── */
+  header{position:fixed;top:0;left:0;right:0;z-index:100;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 32px;backdrop-filter:blur(10px);
+    background:rgba(5,6,8,0.7);border-bottom:1px solid var(--border);}
+  .logo{display:flex;align-items:center;gap:10px;font-family:'Share Tech Mono',monospace;
+    font-size:14px;letter-spacing:5px;color:#fff;}
+  .logo img{width:28px;height:28px;}
+  nav a{margin-left:28px;font-size:14px;color:var(--dim);text-decoration:none;transition:color .2s;}
+  nav a:hover{color:var(--cyan);}
+  .nav-cta{background:var(--cyan);color:#000!important;padding:8px 18px;border-radius:20px;
+    font-weight:600;}
+  .nav-cta:hover{background:#00eeff;}
+
+  /* ── Hero ── */
+  #hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding-top:140px;}
+  #particleCanvas{position:absolute;inset:0;z-index:0;}
+  .hero-content{position:relative;z-index:1;max-width:720px;}
+  .badge{display:inline-block;font-family:'Share Tech Mono',monospace;font-size:11px;
+    color:var(--cyan);border:1px solid rgba(0,212,255,0.3);background:rgba(0,212,255,0.06);
+    padding:6px 16px;border-radius:20px;letter-spacing:2px;margin-bottom:24px;}
+  h1{font-size:clamp(38px,7vw,64px);font-weight:700;color:#fff;letter-spacing:2px;
+    margin-bottom:16px;text-shadow:0 0 40px rgba(0,212,255,0.25);}
+  h1 span{color:var(--cyan);}
+  .hero-sub{font-size:19px;color:var(--dim);max-width:560px;margin:0 auto 36px;font-weight:400;}
+  .hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+  .btn{padding:14px 30px;border-radius:10px;font-weight:600;font-size:16px;
+    text-decoration:none;transition:all .2s;cursor:pointer;border:none;display:inline-block;}
+  .btn-primary{background:var(--cyan);color:#000;}
+  .btn-primary:hover{background:#00eeff;box-shadow:0 0 24px rgba(0,212,255,0.35);transform:translateY(-1px);}
+  .btn-secondary{background:transparent;color:var(--text);border:1px solid var(--border);}
+  .btn-secondary:hover{border-color:var(--cyan-dim);color:var(--cyan);}
+
+  /* ── Section titles ── */
+  .section-label{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--cyan);
+    letter-spacing:4px;text-align:center;margin-bottom:10px;opacity:.8;}
+  .section-title{font-size:clamp(26px,4vw,38px);font-weight:700;color:#fff;
+    text-align:center;margin-bottom:50px;letter-spacing:0.5px;}
+
+  /* ── Features grid ── */
+  .features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;}
+  .feature-card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+    padding:26px 24px;transition:all .25s;}
+  .feature-card:hover{border-color:rgba(0,212,255,0.25);transform:translateY(-3px);}
+  .feature-icon{width:38px;height:38px;border-radius:10px;background:rgba(0,212,255,0.08);
+    display:flex;align-items:center;justify-content:center;margin-bottom:16px;color:var(--cyan);}
+  .feature-icon svg{width:20px;height:20px;}
+  .feature-card h3{font-size:17px;color:#fff;font-weight:600;margin-bottom:8px;}
+  .feature-card p{font-size:14px;color:var(--dim);line-height:1.55;}
+
+  /* ── Comparison table ── */
+  .compare-wrap{background:var(--card);border:1px solid var(--border);border-radius:16px;
+    overflow:hidden;}
+  table{width:100%;border-collapse:collapse;}
+  th,td{padding:16px 20px;text-align:left;font-size:14.5px;}
+  thead th{background:rgba(255,255,255,0.02);color:var(--dim);font-weight:600;
+    font-size:12px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--border);}
+  thead th:not(:first-child){text-align:center;}
+  tbody tr{border-bottom:1px solid var(--border);}
+  tbody tr:last-child{border-bottom:none;}
+  tbody td:first-child{color:#dde;font-weight:500;}
+  tbody td:not(:first-child){text-align:center;}
+  .yes{color:var(--cyan);font-weight:700;}
+  .no{color:#445;}
+  .col-pro{background:rgba(0,212,255,0.03);}
+
+  /* ── Pricing ── */
+  .pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;}
+  .price-card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+    padding:28px 22px;text-align:center;transition:all .25s;}
+  .price-card:hover{border-color:rgba(0,212,255,0.3);}
+  .price-flag{font-size:28px;margin-bottom:10px;}
+  .price-country{font-size:13px;color:var(--dim);margin-bottom:14px;letter-spacing:0.5px;}
+  .price-amount{font-family:'Share Tech Mono',monospace;font-size:24px;color:var(--cyan);
+    font-weight:700;}
+
+  /* ── Download / CTA ── */
+  #descargar{text-align:center;}
+  .download-card{background:linear-gradient(160deg,#0b0d10,#080a0c);
+    border:1px solid rgba(0,212,255,0.15);border-radius:20px;padding:52px 30px;
+    max-width:640px;margin:0 auto;}
+  .download-card h2{font-size:28px;color:#fff;margin-bottom:12px;}
+  .download-card p{color:var(--dim);font-size:15px;margin-bottom:28px;}
+  .note-box{margin-top:22px;font-size:12.5px;color:var(--dim);
+    border-top:1px solid var(--border);padding-top:18px;}
+
+  /* ── Footer ── */
+  footer{padding:36px 24px;text-align:center;border-top:1px solid var(--border);}
+  footer p{font-size:12.5px;color:var(--dim);}
+  footer .foot-logo{font-family:'Share Tech Mono',monospace;font-size:11px;color:#556;
+    letter-spacing:3px;margin-bottom:8px;}
+
+  @media (max-width:640px){
+    nav a{display:none;}
+    nav .nav-cta{display:inline-block;}
+    section{padding:60px 18px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><img src="icon.png" alt="VIERNES"/> V.I.E.R.N.E.S</div>
+  <nav>
+    <a href="#funciones">Funciones</a>
+    <a href="#comparar">Demo vs Pro</a>
+    <a href="#precios">Precios</a>
+    <a href="#descargar" class="nav-cta">Descargar</a>
+  </nav>
+</header>
+
+<section id="hero">
+  <canvas id="particleCanvas"></canvas>
+  <div class="hero-content">
+    <div class="badge">ASISTENTE DE IA PARA ESCRITORIO</div>
+    <h1>Tu propia <span>IA VIERNES</span> real, corriendo en tu PC</h1>
+    <p class="hero-sub">V.I.E.R.N.E.S conversa con vos, te habla con voz natural, controla tu computadora y puede ver tu pantalla. Todo desde una interfaz que se ve como el futuro.</p>
+    <div class="hero-btns">
+      <a href="#descargar" class="btn btn-primary">Probar la demo gratis</a>
+      <a href="#precios" class="btn btn-secondary">Ver precios Pro</a>
+    </div>
+  </div>
+</section>
+
+<section id="funciones">
+  <div class="wrap">
+    <div class="section-label">CAPACIDADES</div>
+    <div class="section-title">Qué puede hacer VIERNES</div>
+    <div class="features-grid">
+
+      <div class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <h3>Conversación natural</h3>
+        <p>Entiende contexto, recuerda la charla y responde como una persona, no como un chatbot genérico.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div>
+        <h3>Voz real</h3>
+        <p>Te habla con una voz natural y masculina, no la robótica de siempre. Vos escribís o hablás, VIERNES responde en voz alta.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg></div>
+        <h3>Control del sistema</h3>
+        <p>Abrí programas, apagá o reiniciá tu PC, manejá carpetas y volumen con solo pedírselo.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h3>Visión de pantalla</h3>
+        <p>Puede ver qué estás haciendo en tu pantalla y describírtelo, o encontrar y clickear cosas por vos.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg></div>
+        <h3>Analiza tus archivos</h3>
+        <p>Subí una imagen o un documento de texto y te dice qué contiene o te hace un resumen.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-4-4 3 3 0 0 1 3-3 8 8 0 0 0-9-9Z"/></svg></div>
+        <h3>Interfaz personalizable</h3>
+        <p>Elegí el color de la esfera de partículas, la personalidad de VIERNES y más, todo desde Ajustes.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="comparar">
+  <div class="wrap">
+    <div class="section-label">DEMO VS PRO</div>
+    <div class="section-title">Elegí tu versión</div>
+    <div class="compare-wrap">
+      <table>
+        <thead>
+          <tr><th>Función</th><th>Demo (gratis)</th><th class="col-pro">Pro</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Mensajes por día</td><td>30</td><td class="col-pro yes">Ilimitados</td></tr>
+          <tr><td>Archivos analizados por día</td><td>10</td><td class="col-pro yes">Ilimitados</td></tr>
+          <tr><td>Voz real y natural</td><td class="no">✕ (voz de Windows)</td><td class="col-pro yes">✓</td></tr>
+          <tr><td>Control total del sistema</td><td class="no">✕</td><td class="col-pro yes">✓</td></tr>
+          <tr><td>Visión de pantalla</td><td class="no">✕</td><td class="col-pro yes">✓</td></tr>
+          <tr><td>Control de mouse y teclado por IA</td><td class="no">✕</td><td class="col-pro yes">✓</td></tr>
+          <tr><td>Lectura de archivos PDF</td><td class="no">✕</td><td class="col-pro yes">✓</td></tr>
+          <tr><td>Personalización completa</td><td class="yes">✓</td><td class="col-pro yes">✓</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="precios">
+  <div class="wrap">
+    <div class="section-label">PRECIO ÚNICO</div>
+    <div class="section-title">Versión Pro</div>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <div class="price-flag">🇨🇱</div>
+        <div class="price-country">Chile</div>
+        <div class="price-amount">$18.000 CLP</div>
+      </div>
+      <div class="price-card">
+        <div class="price-flag">🇺🇸</div>
+        <div class="price-country">Estados Unidos</div>
+        <div class="price-amount">$19,44 USD</div>
+      </div>
+      <div class="price-card">
+        <div class="price-flag">🇦🇷</div>
+        <div class="price-country">Argentina</div>
+        <div class="price-amount">$28.967,49 ARS</div>
+      </div>
+      <div class="price-card">
+        <div class="price-flag">🇨🇴</div>
+        <div class="price-country">Colombia</div>
+        <div class="price-amount">$67.437,14 COP</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="descargar">
+  <div class="download-card">
+    <h2>Probá VIERNES ahora</h2>
+    <p>Descargá la versión demo gratis y probá todas las funciones básicas hoy mismo.</p>
+    <a href="#" class="btn btn-primary" id="downloadBtn">Descargar demo (.zip)</a>
+    <div class="note-box">Requiere Node.js instalado. Una vez descargado: descomprimí, ejecutá <code>npm install</code> y después <code>npm start</code> (o hacé doble clic en <code>INICIAR.bat</code>).</div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-logo">V.I.E.R.N.E.S</div>
+  <p>© 2026 — Asistente de IA para escritorio. Todos los derechos reservados.</p>
+</footer>
+
+<script>
+  // Fondo de partículas tipo esfera, igual estética que la app
+  const canvas = document.getElementById('particleCanvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize(){
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    buildParticles();
+  }
+
+  function buildParticles(){
+    particles = [];
+    const cx = W/2, cy = H*0.42;
+    const R = Math.min(W,H) * 0.28;
+    const n = 140;
+    for(let i=0;i<n;i++){
+      const phi = Math.acos(2*Math.random()-1);
+      const theta = Math.random()*Math.PI*2;
+      const r = R * (0.6 + Math.random()*0.4);
+      const x = cx + r*Math.sin(phi)*Math.cos(theta);
+      const y = cy + r*Math.cos(phi)*0.85;
+      particles.push({
+        theta, phi, r, cx, cy,
+        size: 0.6 + Math.random()*1.8,
+        bright: 0.25 + Math.random()*0.75,
+        speed: 0.0003 + Math.random()*0.0002,
+      });
+    }
+  }
+
+  function draw(ts){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{
+      const angle = p.theta + ts*p.speed;
+      const x = p.cx + p.r*Math.sin(p.phi)*Math.cos(angle);
+      const y = p.cy + p.r*Math.cos(p.phi)*0.85;
+      const a = p.bright*0.8;
+      ctx.beginPath();
+      ctx.arc(x,y,p.size,0,Math.PI*2);
+      ctx.fillStyle = `rgba(0,212,255,${a})`;
+      ctx.fill();
+      if(p.bright>0.7){
+        ctx.beginPath();
+        ctx.arc(x,y,p.size*3,0,Math.PI*2);
+        ctx.fillStyle = `rgba(0,212,255,${a*0.15})`;
+        ctx.fill();
+      }
+    });
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(draw);
+</script>
+
+</body>
+</html>
